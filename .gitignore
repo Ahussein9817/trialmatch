@@ -9,3 +9,4 @@ __pycache__/
 data/
 cache/
 mlruns/
+mlflow.db

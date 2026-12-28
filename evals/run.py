@@ -9,7 +9,9 @@ from app.bm25 import BM25Index
 from app.corpus import iter_trials
 from app.criteria import split_criteria
 from app.dense import DenseIndex, Embedder
+from app.filters import can_join
 from app.fusion import reciprocal_rank_fusion
+from app.patient import patient_age_years, patient_sex
 from app.schema import Trial
 from evals.metrics import (
     judged_only,
@@ -19,6 +21,7 @@ from evals.metrics import (
     reciprocal_rank,
     unjudged_at_k,
 )
+from evals.track import log_report
 from evals.trec_files import Qrels, load_qrels, load_topics
 
 RAW = Path("data/raw")
@@ -73,11 +76,16 @@ def main() -> None:
     ids: list[str] = []
     texts: list[str] = []
     control_texts: list[str] = []
+    limits: dict[str, Trial] = {}
     for path in sorted(RAW.glob("ClinicalTrials.2021-04-27.part*.zip")):
         for trial in iter_trials(path):
             ids.append(trial.nct_id)
             texts.append(trial.search_text())
             control_texts.append(without_exclusions(trial))
+            # Keep only what the filter needs, to save memory.
+            limits[trial.nct_id] = trial.model_copy(
+                update={"summary": "", "criteria": "", "conditions": (), "interventions": ()}
+            )
         print(f"read {path.name}: {len(ids)} trials so far", flush=True)
 
     topics = load_topics(RAW / "topics2021.xml")
@@ -105,6 +113,32 @@ def main() -> None:
         for t in queries
     }
 
+    allowed: dict[str, set[str]] = {}
+    for t, text in queries.items():
+        age, sex = patient_age_years(text), patient_sex(text)
+        allowed[t] = {nct_id for nct_id, trial in limits.items() if can_join(trial, age, sex)}
+    runs["fusion_filtered"] = {
+        t: [
+            nct_id
+            for nct_id in reciprocal_rank_fusion(
+                [runs["bm25_no_exclusions"][t], runs["dense"][t]]
+            )
+            if nct_id in allowed[t]
+        ][:DEPTH]
+        for t in queries
+    }
+    # Safety check on the filter: which judged trials would it throw away, by grade?
+    removed = {
+        str(grade): sum(
+            nct_id not in allowed[t]
+            for t in queries
+            for nct_id, given in qrels[t].items()
+            if given == grade
+        )
+        / sum(given == grade for t in queries for given in qrels[t].values())
+        for grade in (2, 1, 0)
+    }
+
     judged_ids = {nct_id for grades in qrels.values() for nct_id in grades}
     report = {
         "topics_file": "topics2021.xml",
@@ -121,14 +155,18 @@ def main() -> None:
         },
         "patients_vs_bm25_recall@100": {
             name: compare(runs[name], runs["bm25"], qrels)
-            for name in ("dense", "fusion", "fusion_no_exclusions")
+            for name in ("dense", "fusion", "fusion_no_exclusions", "fusion_filtered")
         },
-        "fusion_no_exclusions_vs_fusion_recall@100": compare(
-            runs["fusion_no_exclusions"], runs["fusion"], qrels
+        "filtered_vs_unfiltered_recall@100": compare(
+            runs["fusion_filtered"], runs["fusion_no_exclusions"], qrels
         ),
+        "share_of_judged_trials_removed_by_filter": {
+            grade: round(value, 4) for grade, value in removed.items()
+        },
     }
     Path("results").mkdir(exist_ok=True)
     Path("results/retrieval_2021.json").write_text(json.dumps(report, indent=2) + "\n")
+    log_report(report)
     print(json.dumps(report, indent=2))
 
 

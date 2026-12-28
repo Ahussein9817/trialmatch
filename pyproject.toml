@@ -9,7 +9,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["pydantic>=2", "bm25s", "numpy", "sentence-transformers"]
 
 [project.optional-dependencies]
-dev = ["pytest", "ruff", "mypy"]
+dev = ["pytest", "ruff", "mypy", "mlflow"]
 
 [tool.setuptools.packages.find]
 include = ["app*", "evals*"]
