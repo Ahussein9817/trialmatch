@@ -7,6 +7,10 @@ from pathlib import Path
 
 from app.bm25 import BM25Index
 from app.corpus import iter_trials
+from app.criteria import split_criteria
+from app.dense import DenseIndex, Embedder
+from app.fusion import reciprocal_rank_fusion
+from app.schema import Trial
 from evals.metrics import (
     judged_only,
     ndcg_at_k,
@@ -19,6 +23,7 @@ from evals.trec_files import Qrels, load_qrels, load_topics
 
 RAW = Path("data/raw")
 DEPTH = 1000
+EMBEDDINGS = Path("data/embeddings")
 
 
 def mean(values: Sequence[float | None]) -> float:
@@ -44,35 +49,86 @@ def score(rankings: Mapping[str, list[str]], qrels: Qrels) -> dict[str, float]:
     }
 
 
+def without_exclusions(trial: Trial) -> str:
+    inclusion, _ = split_criteria(trial.criteria)
+    return trial.model_copy(update={"criteria": inclusion}).search_text()
+
+
+def compare(
+    new: Mapping[str, list[str]], old: Mapping[str, list[str]], qrels: Qrels
+) -> dict[str, int]:
+    """For how many patients did recall@100 go up, down or stay the same?"""
+    counts = {"better": 0, "worse": 0, "same": 0}
+    for topic in new:
+        after = recall_at_k(new[topic], qrels[topic], 100)
+        before = recall_at_k(old[topic], qrels[topic], 100)
+        if after is None or before is None:
+            continue
+        counts["better" if after > before else "worse" if after < before else "same"] += 1
+    return counts
+
+
 def main() -> None:
     started = time.perf_counter()
     ids: list[str] = []
     texts: list[str] = []
+    control_texts: list[str] = []
     for path in sorted(RAW.glob("ClinicalTrials.2021-04-27.part*.zip")):
         for trial in iter_trials(path):
             ids.append(trial.nct_id)
             texts.append(trial.search_text())
+            control_texts.append(without_exclusions(trial))
         print(f"read {path.name}: {len(ids)} trials so far", flush=True)
 
-    index = BM25Index(ids, texts)
     topics = load_topics(RAW / "topics2021.xml")
     qrels = load_qrels(RAW / "qrels2021.txt")
-    rankings = {t: index.search(text, DEPTH) for t, text in topics.items() if t in qrels}
+    queries = {t: text for t, text in topics.items() if t in qrels}
+
+    runs: dict[str, dict[str, list[str]]] = {}
+    for name, documents in (("bm25", texts), ("bm25_no_exclusions", control_texts)):
+        index = BM25Index(ids, documents)
+        runs[name] = {t: index.search(text, DEPTH) for t, text in queries.items()}
+        del index
+        print(f"searched {name}", flush=True)
+
+    dense = DenseIndex(EMBEDDINGS)
+    if sorted(dense.ids) != sorted(ids):
+        raise SystemExit("saved embeddings do not cover the corpus; run scripts.embed_corpus")
+    vectors = Embedder().queries(list(queries.values()))
+    runs["dense"] = {t: dense.search(v, DEPTH) for t, v in zip(queries, vectors, strict=True)}
+    runs["fusion"] = {
+        t: reciprocal_rank_fusion([runs["bm25"][t], runs["dense"][t]])[:DEPTH] for t in queries
+    }
+
+    runs["fusion_no_exclusions"] = {
+        t: reciprocal_rank_fusion([runs["bm25_no_exclusions"][t], runs["dense"][t]])[:DEPTH]
+        for t in queries
+    }
 
     judged_ids = {nct_id for grades in qrels.values() for nct_id in grades}
     report = {
-        "run": "bm25",
         "topics_file": "topics2021.xml",
         "trials": len(ids),
         "topics": len(topics),
-        "topics_scored": len(rankings),
+        "topics_scored": len(queries),
         "judged_pairs": sum(len(grades) for grades in qrels.values()),
         "judged_trials_missing_from_corpus": len(judged_ids - set(ids)),
+        "embeddings": json.loads((EMBEDDINGS / "meta.json").read_text()),
         "seconds": round(time.perf_counter() - started, 1),
-        "metrics": {name: round(value, 4) for name, value in score(rankings, qrels).items()},
+        "metrics": {
+            name: {metric: round(value, 4) for metric, value in score(ranking, qrels).items()}
+            for name, ranking in runs.items()
+        },
+        "patients_vs_bm25_recall@100": {
+            name: compare(runs[name], runs["bm25"], qrels)
+            for name in ("dense", "fusion", "fusion_no_exclusions")
+        },
+        "fusion_no_exclusions_vs_fusion_recall@100": compare(
+            runs["fusion_no_exclusions"], runs["fusion"], qrels
+        ),
     }
     Path("results").mkdir(exist_ok=True)
-    Path("results/bm25_2021.json").write_text(json.dumps(report, indent=2) + "\n")
+    Path("results/retrieval_2021.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report, indent=2))
 
 
