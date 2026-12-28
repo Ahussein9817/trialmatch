@@ -1,0 +1,21 @@
+{
+  "run": "bm25",
+  "topics_file": "topics2021.xml",
+  "trials": 375580,
+  "topics": 75,
+  "topics_scored": 75,
+  "judged_pairs": 35832,
+  "judged_trials_missing_from_corpus": 0,
+  "seconds": 186.6,
+  "metrics": {
+    "ndcg@10": 0.3633,
+    "precision@10": 0.2053,
+    "recall@10": 0.0394,
+    "recall@100": 0.1538,
+    "mrr": 0.3994,
+    "unjudged@10": 1.7333,
+    "ndcg@10_judged_only": 0.3982,
+    "precision@10_judged_only": 0.2267,
+    "recall@100_judged_only": 0.2727
+  }
+}
