@@ -124,6 +124,21 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 Each request is logged to `data/audit.jsonl` with a hash of the note instead of the note.
 Logged facts and reasons can still repeat parts of it.
 
+### Docker
+
+After preparing `data/` as above:
+
+```bash
+docker build -t trialmatch .
+```
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/data:/app/data" -v "$PWD/cache:/app/cache" trialmatch
+```
+
+Keep the `127.0.0.1:` part: the service has no login. Startup takes a few minutes, and the first one downloads the
+embedding model. For eligibility checks, add `-e ANTHROPIC_API_KEY`.
+
 ## Limits
 
 - **Groups within a trial** are not separated, so one group's rule can exclude a patient
