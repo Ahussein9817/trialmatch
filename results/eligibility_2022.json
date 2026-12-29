@@ -1,0 +1,37 @@
+{
+  "topics_file": "topics2022.xml",
+  "system": "tag frozen-for-2022, routed",
+  "patients": "first 20 by topic number",
+  "top_trials_per_patient": 10,
+  "checks_planned": 200,
+  "checks_scored": 198,
+  "skipped": "2 checks, patient 18, cheap model hit the 8000 token limit",
+  "verdict_by_expert_grade": {
+    "eligible": {
+      "eligible": 1,
+      "excluded": 0,
+      "not relevant": 0,
+      "not judged": 0
+    },
+    "uncertain": {
+      "eligible": 64,
+      "excluded": 13,
+      "not relevant": 22,
+      "not judged": 15
+    },
+    "excluded": {
+      "eligible": 17,
+      "excluded": 30,
+      "not relevant": 23,
+      "not judged": 13
+    }
+  },
+  "settled_by": {
+    "claude-haiku-5-5": 137,
+    "claude-sonnet-5-6": 61
+  },
+  "rules_for_human_review": 47,
+  "quotes_not_found": 0,
+  "quotes_total": 2773,
+  "cost_dollars": 1.47
+}

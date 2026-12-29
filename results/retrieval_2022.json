@@ -1,0 +1,114 @@
+{
+  "topics_file": "topics2022.xml",
+  "trials": 375580,
+  "topics": 50,
+  "topics_scored": 50,
+  "judged_pairs": 35394,
+  "judged_trials_missing_from_corpus": 0,
+  "embeddings": {
+    "model": "BAAI/bge-small-en-v1.5",
+    "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+    "text": "title,conditions,inclusion,summary"
+  },
+  "seconds": 247.5,
+  "metrics": {
+    "bm25": {
+      "ndcg@10": 0.3249,
+      "precision@10": 0.224,
+      "recall@10": 0.0461,
+      "recall@100": 0.1788,
+      "mrr": 0.4537,
+      "unjudged@10": 2.4,
+      "ndcg@10_judged_only": 0.3902,
+      "precision@10_judged_only": 0.29,
+      "recall@100_judged_only": 0.2627
+    },
+    "bm25_no_exclusions": {
+      "ndcg@10": 0.3304,
+      "precision@10": 0.232,
+      "recall@10": 0.0444,
+      "recall@100": 0.188,
+      "mrr": 0.4276,
+      "unjudged@10": 2.18,
+      "ndcg@10_judged_only": 0.3854,
+      "precision@10_judged_only": 0.28,
+      "recall@100_judged_only": 0.2719
+    },
+    "dense": {
+      "ndcg@10": 0.4128,
+      "precision@10": 0.316,
+      "recall@10": 0.064,
+      "recall@100": 0.2544,
+      "mrr": 0.5646,
+      "unjudged@10": 2.98,
+      "ndcg@10_judged_only": 0.5202,
+      "precision@10_judged_only": 0.398,
+      "recall@100_judged_only": 0.3937
+    },
+    "fusion": {
+      "ndcg@10": 0.5165,
+      "precision@10": 0.38,
+      "recall@10": 0.0782,
+      "recall@100": 0.2631,
+      "mrr": 0.6704,
+      "unjudged@10": 1.06,
+      "ndcg@10_judged_only": 0.5429,
+      "precision@10_judged_only": 0.404,
+      "recall@100_judged_only": 0.3719
+    },
+    "fusion_no_exclusions": {
+      "ndcg@10": 0.5114,
+      "precision@10": 0.376,
+      "recall@10": 0.0752,
+      "recall@100": 0.2735,
+      "mrr": 0.6573,
+      "unjudged@10": 0.9,
+      "ndcg@10_judged_only": 0.5331,
+      "precision@10_judged_only": 0.396,
+      "recall@100_judged_only": 0.3849
+    },
+    "fusion_filtered": {
+      "ndcg@10": 0.5432,
+      "precision@10": 0.422,
+      "recall@10": 0.0893,
+      "recall@100": 0.3063,
+      "mrr": 0.7106,
+      "unjudged@10": 1.14,
+      "ndcg@10_judged_only": 0.57,
+      "precision@10_judged_only": 0.448,
+      "recall@100_judged_only": 0.4198
+    }
+  },
+  "patients_vs_bm25_recall@100": {
+    "dense": {
+      "better": 30,
+      "worse": 15,
+      "same": 5
+    },
+    "fusion": {
+      "better": 35,
+      "worse": 7,
+      "same": 8
+    },
+    "fusion_no_exclusions": {
+      "better": 39,
+      "worse": 6,
+      "same": 5
+    },
+    "fusion_filtered": {
+      "better": 43,
+      "worse": 5,
+      "same": 2
+    }
+  },
+  "filtered_vs_unfiltered_recall@100": {
+    "better": 32,
+    "worse": 1,
+    "same": 17
+  },
+  "share_of_judged_trials_removed_by_filter": {
+    "2": 0.0195,
+    "1": 0.2971,
+    "0": 0.3235
+  }
+}

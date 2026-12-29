@@ -2,6 +2,7 @@
 
 python -m evals.eligibility_pilot          shows the plan, spends nothing
 python -m evals.eligibility_pilot --run    calls the model (costs money)
+--year 2022 is the final test; --patients 20 takes the first 20 by number.
 Add --strong to use the stronger, dearer model, or --route to use both.
 """
 
@@ -15,7 +16,6 @@ from app.eligibility import SYSTEM_PROMPT, user_prompt
 from app.llm import CHEAP, MAX_TOKENS, STRONG, BadReply, Model
 from app.routing import check_with, review_queue, route
 from app.spend import Cache, Ledger, cost
-from evals.bootstrap import RANKINGS
 from evals.run import RAW
 from evals.trec_files import load_qrels, load_topics
 
@@ -30,6 +30,7 @@ def main() -> None:
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--patients", type=int, default=3)
     parser.add_argument("--cap", type=float, default=CAP, help="stop at this total spend")
+    parser.add_argument("--year", choices=("2021", "2022"), default="2021")
     which = parser.add_mutually_exclusive_group()
     which.add_argument("--strong", action="store_true")
     which.add_argument("--route", action="store_true")
@@ -39,9 +40,9 @@ def main() -> None:
     # Routing may call both models on every trial, so its worst case counts both.
     used = [CHEAP, STRONG] if args.route else [name]
 
-    rankings = json.loads(RANKINGS.read_text())[BASE]
-    topics = load_topics(RAW / "topics2021.xml")
-    qrels = load_qrels(RAW / "qrels2021.txt")
+    rankings = json.loads(Path(f"data/rankings_{args.year}.json").read_text())[BASE]
+    topics = load_topics(RAW / f"topics{args.year}.xml")
+    qrels = load_qrels(RAW / f"qrels{args.year}.txt")
     patients = sorted(rankings, key=int)[: args.patients]
     wanted = {trial for p in patients for trial in rankings[p][:TOP]}
     criteria = {
@@ -82,7 +83,8 @@ def main() -> None:
                 "needs_review": review_queue(check.rules),
             }
         )
-    Path(f"data/eligibility_pilot_{label}.json").write_text(json.dumps(results, indent=2))
+    prefix = "eligibility_pilot" if args.year == "2021" else f"eligibility_{args.year}"
+    Path(f"data/{prefix}_{label}.json").write_text(json.dumps(results, indent=2))
     pairs = Counter((r["verdict"], r["expert"]) for r in results)
     print("(our verdict, expert grade):", dict(pairs))
     print("verdict came from:", dict(Counter(r["model"] for r in results)))
