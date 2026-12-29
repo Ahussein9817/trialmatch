@@ -1,5 +1,6 @@
-"""Score retrieval on the development topics: python -m evals.run"""
+"""Score retrieval: python -m evals.run (2021, development) or --year 2022 (final test)"""
 
+import argparse
 import json
 import time
 from collections.abc import Mapping, Sequence
@@ -67,6 +68,9 @@ def compare(
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--year", choices=("2021", "2022"), default="2021")
+    year = parser.parse_args().year
     started = time.perf_counter()
     ids: list[str] = []
     texts: list[str] = []
@@ -83,8 +87,8 @@ def main() -> None:
             )
         print(f"read {path.name}: {len(ids)} trials so far", flush=True)
 
-    topics = load_topics(RAW / "topics2021.xml")
-    qrels = load_qrels(RAW / "qrels2021.txt")
+    topics = load_topics(RAW / f"topics{year}.xml")
+    qrels = load_qrels(RAW / f"qrels{year}.txt")
     queries = {t: text for t, text in topics.items() if t in qrels}
 
     runs: dict[str, dict[str, list[str]]] = {}
@@ -136,7 +140,7 @@ def main() -> None:
 
     judged_ids = {nct_id for grades in qrels.values() for nct_id in grades}
     report = {
-        "topics_file": "topics2021.xml",
+        "topics_file": f"topics{year}.xml",
         "trials": len(ids),
         "topics": len(topics),
         "topics_scored": len(queries),
@@ -160,9 +164,9 @@ def main() -> None:
         },
     }
     # Saved so later steps can reuse them without searching again.
-    Path("data/rankings_2021.json").write_text(json.dumps(runs))
+    Path(f"data/rankings_{year}.json").write_text(json.dumps(runs))
     Path("results").mkdir(exist_ok=True)
-    Path("results/retrieval_2021.json").write_text(json.dumps(report, indent=2) + "\n")
+    Path(f"results/retrieval_{year}.json").write_text(json.dumps(report, indent=2) + "\n")
     log_report(report)
     print(json.dumps(report, indent=2))
 

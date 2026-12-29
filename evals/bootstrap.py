@@ -1,4 +1,4 @@
-"""How much could the scores move by luck? python -m evals.bootstrap
+"""How much could the scores move by luck? python -m evals.bootstrap [2022]
 
 With only 75 patients, a different set of patients would give different averages.
 We imitate that: draw 75 patients at random with repeats, average, and do it many
@@ -6,6 +6,7 @@ times. The middle 95% of those averages is the confidence interval.
 """
 
 import json
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -14,7 +15,7 @@ import numpy as np
 from evals.metrics import ndcg_at_k, precision_at_k, recall_at_k, reciprocal_rank
 from evals.trec_files import Qrels, load_qrels
 
-RANKINGS = Path("data/rankings_2021.json")
+RANKINGS = Path("data/rankings_2021.json")  # used by the development scripts
 RESAMPLES = 10_000
 
 
@@ -58,10 +59,11 @@ STEPS = [
 
 
 def main() -> None:
-    qrels = load_qrels(Path("data/raw/qrels2021.txt"))
+    year = sys.argv[1] if len(sys.argv) > 1 else "2021"
+    qrels = load_qrels(Path(f"data/raw/qrels{year}.txt"))
     runs = {
         name: per_patient(rankings, qrels)
-        for name, rankings in json.loads(RANKINGS.read_text()).items()
+        for name, rankings in json.loads(Path(f"data/rankings_{year}.json").read_text()).items()
     }
     gains = {
         f"{new} - {old}": {
@@ -77,7 +79,7 @@ def main() -> None:
         },
         "gains": gains,
     }
-    Path("results/bootstrap_2021.json").write_text(json.dumps(report, indent=2) + "\n")
+    Path(f"results/bootstrap_{year}.json").write_text(json.dumps(report, indent=2) + "\n")
     print("gain [95% interval]")
     for step, metrics in gains.items():
         print(step)
