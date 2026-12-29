@@ -34,3 +34,11 @@ def test_filter_only_removes_on_a_clear_mismatch() -> None:
     assert not can_join(trial, 45, "male")
     assert not can_join(trial, 12, "female")
     assert not can_join(trial, 66, "female")
+
+
+def test_a_relative_does_not_set_the_patients_sex() -> None:
+    note = (
+        "A 15-week-old infant is seen. He was born to a 39-year-old woman "
+        "who had no prenatal care."
+    )
+    assert patient_sex(note) == "male"

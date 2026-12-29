@@ -9,12 +9,27 @@ from typing import Any, TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from app.eligibility import CheckedRule, effect
 from app.llm import BadReply, Model
 from app.parse_patient import parse_patient
 from app.routing import review_queue, route
 from app.schema import Trial
 
 ORDER = {"eligible": 0, "uncertain": 1, "excluded": 2, None: 1}
+
+
+def explain(verdict: str, rules: list[CheckedRule]) -> dict[str, Any]:
+    """Say what a verdict means. It never changes the verdict."""
+    to_confirm = [rule.quote for rule in rules if effect(rule) in ("open", "review")]
+    if verdict == "excluded":
+        summary = "a barrier was found"
+    elif verdict == "eligible":
+        summary = "meets every rule checked"
+    elif to_confirm:
+        summary = f"no known barrier found; {len(to_confirm)} to confirm before it counts"
+    else:
+        summary = "not every part of the criteria was checked"
+    return {"summary": summary, "to_confirm": to_confirm}
 
 
 class State(TypedDict, total=False):
@@ -56,9 +71,10 @@ def build(
                     "model": result.model,
                     "rules": [rule.model_dump() for rule in result.rules],
                     "needs_review": review_queue(result.rules),
-                }
+                } | explain(result.verdict, result.rules)
             except (BadReply, ValueError):
-                update = {"verdict": "uncertain"}  # fail closed
+                # fail closed
+                update = {"verdict": "uncertain", "summary": "could not be checked"}
             checked.append(trial | update)
         # Best verdict first; the search order is kept within each group.
         return {"trials": sorted(checked, key=lambda t: ORDER[t["verdict"]])}

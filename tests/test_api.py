@@ -5,8 +5,8 @@ from typing import Any
 from fastapi.testclient import TestClient
 
 from app.api import create_app
-from app.eligibility import TrialAnswers
-from app.graph import build
+from app.eligibility import CheckedRule, TrialAnswers
+from app.graph import build, explain
 from app.parse_patient import Profile
 from app.schema import Trial
 from app.spend import Cache, Ledger
@@ -85,3 +85,13 @@ def test_bad_requests_are_refused(tmp_path: Path) -> None:
     with client(tmp_path, FakeModel(tmp_path)) as api:
         assert api.post("/match", json={"note": "short"}).status_code == 422
         assert api.post("/match", json={"note": NOTE, "top": 500}).status_code == 422
+
+
+def test_an_unanswered_rule_is_listed_to_confirm() -> None:
+    rule = CheckedRule(
+        quote="ECOG 0-1", direction="requirement", answer="unknown", reason="r", section="inclusion"
+    )
+    shown = explain("uncertain", [rule])
+    assert shown["to_confirm"] == ["ECOG 0-1"]
+    assert shown["summary"].startswith("no known barrier found; 1")
+    assert explain("uncertain", [])["summary"] == "not every part of the criteria was checked"

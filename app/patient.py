@@ -38,11 +38,12 @@ def patient_sex(note: str) -> PatientSex | None:
     short = _AGE_SEX.match(note) or _LETTER_SEX.search(note)
     word = short[short.lastindex or 1] if short else None
     if word is None:
-        found = _WORD_SEX.search(note)
+        # Only the opening sentence: later ones often mention a mother or a partner.
+        found = _WORD_SEX.search(re.split(r"(?<=[.!?])\s", note, maxsplit=1)[0])
         word = found[1] if found else None
     if word is not None:
         return "female" if word.lower() in _FEMALE else "male"
-    # No noun at all: go by the pronouns, if only one kind appears.
+    # No noun there: go by the pronouns, if only one kind appears.
     she = re.search(r"\b(?:she|her)\b", note, re.IGNORECASE)
     he = re.search(r"\b(?:he|his|him)\b", note, re.IGNORECASE)
     if bool(she) == bool(he):
