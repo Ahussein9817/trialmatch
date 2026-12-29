@@ -164,6 +164,8 @@ def main() -> None:
             grade: round(value, 4) for grade, value in removed.items()
         },
     }
+    # Saved so later steps can reuse them without searching again.
+    Path("data/rankings_2021.json").write_text(json.dumps(runs))
     Path("results").mkdir(exist_ok=True)
     Path("results/retrieval_2021.json").write_text(json.dumps(report, indent=2) + "\n")
     log_report(report)
