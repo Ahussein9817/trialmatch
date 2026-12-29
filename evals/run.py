@@ -7,11 +7,11 @@ from pathlib import Path
 
 from app.bm25 import BM25Index
 from app.corpus import iter_trials
-from app.criteria import split_criteria
 from app.dense import DenseIndex, Embedder
 from app.filters import can_join
 from app.fusion import reciprocal_rank_fusion
 from app.patient import patient_age_years, patient_sex
+from app.retrieval import without_exclusions
 from app.schema import Trial
 from evals.metrics import (
     judged_only,
@@ -50,11 +50,6 @@ def score(rankings: Mapping[str, list[str]], qrels: Qrels) -> dict[str, float]:
         "precision@10_judged_only": mean([precision_at_k(r, g, 10) for r, g in judged]),
         "recall@100_judged_only": mean([recall_at_k(r, g, 100) for r, g in judged]),
     }
-
-
-def without_exclusions(trial: Trial) -> str:
-    inclusion, _ = split_criteria(trial.criteria)
-    return trial.model_copy(update={"criteria": inclusion}).search_text()
 
 
 def compare(
