@@ -32,6 +32,23 @@ class Model:
             self._client = anthropic.Anthropic()
         return self._client
 
+    def send(
+        self, model: str, system: str, messages: list[dict[str, Any]], **extra: Any
+    ) -> Any:
+        """One paid call: check the cap, call, record what it cost."""
+        # Two characters per token over-counts, so the cap check errs on the safe side.
+        sent = len(system) + len(str(messages)) + len(str(extra))
+        self.ledger.check(model, sent // 2, MAX_TOKENS)
+        extra.setdefault("output_config", {"effort": EFFORT})
+        if model == STRONG:  # if it declines, the API retries on another Sonnet
+            extra |= {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
+        response = self.client.beta.messages.create(
+            model=model, max_tokens=MAX_TOKENS, system=system, messages=messages, **extra
+        )
+        # Record the cost first: a bad reply is still billed.
+        self.ledger.add(model, response.usage.input_tokens, response.usage.output_tokens)
+        return response
+
     def ask(self, model: str, system: str, user: str, shape: type[Shape]) -> Shape:
         schema = transform_schema(shape)
         question = (model, EFFORT, system, user, str(schema))
@@ -39,21 +56,10 @@ class Model:
         if saved is not None:
             return shape.model_validate_json(saved)
 
-        # Two characters per token over-counts, so the cap check errs on the safe side.
-        self.ledger.check(model, (len(system) + len(user) + len(str(schema))) // 2, MAX_TOKENS)
-        extra: dict[str, Any] = {}
-        if model == STRONG:  # if it declines, the API retries on another Sonnet
-            extra = {"betas": ["server-side-fallback-2026-07-01"], "fallbacks": "default"}
-        response = self.client.beta.messages.create(
-            model=model,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            messages=[{"role": "user", "content": user}],
-            output_config={"effort": EFFORT, "format": {"type": "json_schema", "schema": schema}},
-            **extra,
+        output_config = {"effort": EFFORT, "format": {"type": "json_schema", "schema": schema}}
+        response = self.send(
+            model, system, [{"role": "user", "content": user}], output_config=output_config
         )
-        # Record the cost first: a bad reply is still billed.
-        self.ledger.add(model, response.usage.input_tokens, response.usage.output_tokens)
         if response.stop_reason != "end_turn":
             raise BadReply(f"{model} stopped with {response.stop_reason}")
         text = "".join(block.text for block in response.content if block.type == "text")
