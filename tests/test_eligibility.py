@@ -111,3 +111,12 @@ def test_ambiguous_direction_never_decides() -> None:
 def test_a_bullet_or_number_does_not_change_which_rule_it_is() -> None:
     assert rule_key("- Must be able") == rule_key("2) Must be able") == rule_key("must be able")
     assert rule_key("2 prior regimens") == "2 prior regimens"
+
+
+def test_a_permission_neither_passes_nor_blocks() -> None:
+    for value in ("met", "not_met", "unknown"):
+        (rule,) = check_quotes([answer(MRI, value, "permission")], FLIPPED)
+        assert effect(rule) == "none"
+    assert flipped(MRI, "unknown", "permission") == "eligible"
+    only = check_quotes([answer(MRI, "unknown", "permission")], FLIPPED)
+    assert overall(only, FLIPPED) == "uncertain"

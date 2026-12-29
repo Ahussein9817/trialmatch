@@ -22,6 +22,8 @@ Exclusion Criteria:
 - Must be able to swallow tablets
 - Patients may not have had more than one prior surgery
 - Pregnant women
+- Concurrent corticosteroids allowed
+- Prior chemotherapy allowed if completed at least 4 weeks ago
 - Prior treatment with an immune checkpoint inhibitor"""
 MADE_UP_EXPECTED = {
     "No known HIV infection": "requirement",
@@ -29,6 +31,8 @@ MADE_UP_EXPECTED = {
     "Must be able to swallow tablets": "requirement",
     "Patients may not have had more than one prior surgery": "requirement",
     "Pregnant women": "disqualifier",
+    "Concurrent corticosteroids allowed": "permission",
+    "Prior chemotherapy allowed if completed at least 4 weeks ago": "requirement",
     "Prior treatment with an immune checkpoint inhibitor": "disqualifier",
 }
 # Rules 7 and 23 of the hand-check, inside their real trial.

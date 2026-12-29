@@ -1,7 +1,7 @@
 {
   "rules_judged": 30,
   "agree_before": 23,
-  "agree_after": 25,
+  "agree_after": 20,
   "not_matched_after": [],
   "verdicts_before": {
     "excluded / excluded": 12,
@@ -12,14 +12,22 @@
     "uncertain / not judged": 7
   },
   "verdicts_after": {
-    "excluded / excluded": 12,
+    "excluded / excluded": 11,
     "uncertain / eligible": 1,
     "excluded / eligible": 5,
     "uncertain / not relevant": 1,
+    "uncertain / excluded": 1,
     "excluded / not judged": 5,
     "uncertain / not judged": 6
   },
   "verdict_changes": [
+    {
+      "patient": "1",
+      "trial": "NCT01721577",
+      "before": "excluded",
+      "after": "uncertain",
+      "expert": "excluded"
+    },
     {
       "patient": "3",
       "trial": "NCT02531906",
@@ -30,6 +38,26 @@
   ],
   "remaining_disagreements": [
     {
+      "rule": 3,
+      "patient": "1",
+      "quote": "No prior radiotherapy to the head and neck unless head and neck radiotherapy clearly\nexcluded the brain (e.g., localized radiotherapy to the vocal cords)",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "Radiation was to the thoracolumbar spine, not head and neck."
+    },
+    {
+      "rule": 7,
+      "patient": "1",
+      "quote": "Must be able to receive an MRI",
+      "you": "met",
+      "before": "met",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "MRI eligibility is not addressed in the note."
+    },
+    {
       "rule": 11,
       "patient": "1",
       "quote": "No more than 1 prior chemotherapy regimen allowed for patients with glioblastoma",
@@ -37,7 +65,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "requirement",
-      "reason_after": "The patient has had at least two chemotherapy regimens, temozolomide and then CPT-11 with Avastin."
+      "reason_after": "The patient had two prior regimens, temozolomide and CPT-11 with Avastin, though the patient does not have glioblastoma."
     },
     {
       "rule": 15,
@@ -47,7 +75,27 @@
       "before": "met",
       "after": "met",
       "direction": "disqualifier",
-      "reason_after": "Cerebral angiogram showed an arteriovenous malformation consistent with AVM."
+      "reason_after": "Angiogram showed an abnormal vasculature consistent with AVM."
+    },
+    {
+      "rule": 20,
+      "patient": "3",
+      "quote": "Patients on dialysis or with transplanted organs",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "not_met",
+      "direction": "disqualifier",
+      "reason_after": "No dialysis or transplanted organs are mentioned."
+    },
+    {
+      "rule": 22,
+      "patient": "2",
+      "quote": "Planned for AVR within 8 weeks after enrollment",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "He is undergoing preoperative workup for valve replacement; the timing is not stated."
     },
     {
       "rule": 23,
@@ -57,7 +105,7 @@
       "before": "not_met",
       "after": "met",
       "direction": "requirement",
-      "reason_after": "The note documents only one course of field radiation, t10-l1."
+      "reason_after": "Note documents a single course of field radiation to T10-L1."
     },
     {
       "rule": 24,
@@ -67,7 +115,17 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "The note does not report a Glasgow coma score."
+      "reason_after": "No Glasgow coma score is recorded, though the patient was ambulating and conversant."
+    },
+    {
+      "rule": 27,
+      "patient": "2",
+      "quote": "Patients who receive statins treatment or other lipid lowering drug or if they have indication to be treated according to the current clinical practice guidelines.",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "disqualifier",
+      "reason_after": "Hyperlipidemia with carotid plaque, hypertension and tobacco use indicates lipid-lowering therapy under current guidelines, although no current drug is listed."
     },
     {
       "rule": 28,
@@ -77,24 +135,14 @@
       "before": "met",
       "after": "met",
       "direction": "requirement",
-      "reason_after": "Biopsy showed anaplastic astrocytoma and the tumor is described as unresectable."
+      "reason_after": "Biopsy showed anaplastic astrocytoma, the tumor is unresectable, and the patient is an adult."
     }
   ],
   "human_review": [
     {
       "patient": "1",
       "trial": "NCT00004259",
-      "quote": "Anaplastic astrocytoma"
-    },
-    {
-      "patient": "1",
-      "trial": "NCT00004259",
       "quote": "Mixed oligodendroglial/astrocytic tumors"
-    },
-    {
-      "patient": "1",
-      "trial": "NCT00004259",
-      "quote": "Increased cellularity, pleomorphism, and nuclear atypia allowed"
     },
     {
       "patient": "1",
@@ -104,32 +152,27 @@
     {
       "patient": "1",
       "trial": "NCT00004259",
-      "quote": "Pathologic evidence of local meningeal infiltration by underlying tumor allowed"
+      "quote": "See Disease Characteristics"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Not specified"
     },
     {
       "patient": "1",
       "trial": "NCT00114140",
-      "quote": "- Neurofibromatosis allowed"
+      "quote": "Astrocytoma (diffuse fibrillary, protoplasmic, or gemistocytic)"
     },
     {
       "patient": "1",
       "trial": "NCT00114140",
-      "quote": "- MRI of the spine or CSF cytology are not required for patients without symptoms\nof spinal/cranial meningeal disease progression"
+      "quote": "Oligodendroglioma"
     },
     {
       "patient": "1",
-      "trial": "NCT00003470",
-      "quote": "Concurrent corticosteroids allowed"
-    },
-    {
-      "patient": "1",
-      "trial": "NCT00003470",
-      "quote": "Prior cytodifferentiating agent allowed"
-    },
-    {
-      "patient": "1",
-      "trial": "NCT00003537",
-      "quote": "Concurrent corticosteroids for cerebral edema allowed"
+      "trial": "NCT00114140",
+      "quote": "Oligoastrocytoma"
     },
     {
       "patient": "1",
@@ -138,23 +181,13 @@
     },
     {
       "patient": "1",
-      "trial": "NCT00783393",
-      "quote": "prior chemotherapy with up to one nitrosourea-containing regimen."
+      "trial": "NCT00003176",
+      "quote": "If patients have received prior brachytherapy or stereotactic radiosurgery, they must have confirmation of true progressive disease rather than radiation necrosis by PET scanning or biopsy"
     },
     {
       "patient": "1",
-      "trial": "NCT00783393",
-      "quote": "For subjects who had surgical resection of tumor at first relapse:"
-    },
-    {
-      "patient": "1",
-      "trial": "NCT00389090",
-      "quote": "Temozolomide-resistant defined as patients who have progressed while receiving or within 8 weeks of completing the last dose of temozolomide."
-    },
-    {
-      "patient": "1",
-      "trial": "NCT01721577",
-      "quote": "Prior anti-tumor therapy, as follows: at least 12-weeks from radiation therapy; at"
+      "trial": "NCT00003176",
+      "quote": "Life expectancy: Not specified"
     },
     {
       "patient": "2",
@@ -164,17 +197,27 @@
     {
       "patient": "2",
       "trial": "NCT01275339",
-      "quote": "Any condition which the PI determines will place the subject at increased risk or is\nlikely to yield unreliable data"
+      "quote": "If a subject requires ongoing use of an alpha antagonist typically used for benign"
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01275339",
+      "quote": "prostatic hyperplasia (BPH) (prazosin, terazosin, doxazosin, or tamsulosin), SBP < 120"
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01275339",
+      "quote": "mmHg or MAP < 80 mmHg is excluded"
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01275339",
+      "quote": "Any condition which the PI determines will place the subject at increased risk or is likely to yield unreliable data"
     },
     {
       "patient": "2",
       "trial": "NCT01638156",
-      "quote": "An eGFR < 30 mL/min/1.73m2 of body surface area or acute kidney injury will be a contraindication to gadolinium contrast administration, and participants with insufficient kidney function immediately before the 6-month cardiac MRI will undergo an MRI without contrast-enhancement and will continue on-study."
-    },
-    {
-      "patient": "2",
-      "trial": "NCT01272388",
-      "quote": "If a subject requires ongoing use of an alpha antagonist typically used for benign\nprostatic hyperplasia (BPH) (prazosin, terazosin, doxazosin, or tamsulosin), SBP < 120\nmmHg or MAP < 80 mmHg is excluded"
+      "quote": "Not suitable to undergo cardiac MRI or use the contrast agent gadolinium because of:"
     }
   ],
   "rules": [
@@ -186,7 +229,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "requirement",
-      "reason_after": "Patient has a spinal cord conus tumor."
+      "reason_after": "He has a spinal cord conus mass that was biopsied as anaplastic astrocytoma."
     },
     {
       "rule": 2,
@@ -196,7 +239,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "Dates of the last chemotherapy are not given."
+      "reason_after": "Dates of last temozolomide and CPT-11 doses are not given."
     },
     {
       "rule": 3,
@@ -204,9 +247,9 @@
       "quote": "No prior radiotherapy to the head and neck unless head and neck radiotherapy clearly\nexcluded the brain (e.g., localized radiotherapy to the vocal cords)",
       "you": "unknown",
       "before": "unknown",
-      "after": "unknown",
+      "after": "met",
       "direction": "requirement",
-      "reason_after": "Only T10-L1 radiation is described, and head and neck radiation history is not addressed."
+      "reason_after": "Radiation was to the thoracolumbar spine, not head and neck."
     },
     {
       "rule": 4,
@@ -226,7 +269,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "disqualifier",
-      "reason_after": "Catheterization showed no flow-limiting coronary disease, but the note does not address acute coronary syndrome."
+      "reason_after": "Catheterization showed no flow-limiting coronary disease, but the note does not explicitly address acute coronary syndrome."
     },
     {
       "rule": 6,
@@ -236,7 +279,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "requirement",
-      "reason_after": "Angiogram showed an arteriovenous malformation, which is the likely cause of the hemorrhage."
+      "reason_after": "Cerebral angiogram showed findings consistent with an AVM underlying the haemorrhage."
     },
     {
       "rule": 7,
@@ -244,9 +287,9 @@
       "quote": "Must be able to receive an MRI",
       "you": "met",
       "before": "met",
-      "after": "met",
+      "after": "unknown",
       "direction": "requirement",
-      "reason_after": "The patient has had MRI imaging of the spine."
+      "reason_after": "MRI eligibility is not addressed in the note."
     },
     {
       "rule": 8,
@@ -256,7 +299,7 @@
       "before": "met",
       "after": "met",
       "direction": "disqualifier",
-      "reason_after": "EF was 25%, which is below 40%."
+      "reason_after": "EF was 25%."
     },
     {
       "rule": 9,
@@ -266,7 +309,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "No Karnofsky performance score is documented."
+      "reason_after": "Karnofsky performance status is not documented."
     },
     {
       "rule": 10,
@@ -276,7 +319,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "The note does not address swallowing or feeding tube use."
+      "reason_after": "The note does not address swallowing or oral medication ability."
     },
     {
       "rule": 11,
@@ -286,7 +329,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "requirement",
-      "reason_after": "The patient has had at least two chemotherapy regimens, temozolomide and then CPT-11 with Avastin."
+      "reason_after": "The patient had two prior regimens, temozolomide and CPT-11 with Avastin, though the patient does not have glioblastoma."
     },
     {
       "rule": 12,
@@ -326,7 +369,7 @@
       "before": "met",
       "after": "met",
       "direction": "disqualifier",
-      "reason_after": "Cerebral angiogram showed an arteriovenous malformation consistent with AVM."
+      "reason_after": "Angiogram showed an abnormal vasculature consistent with AVM."
     },
     {
       "rule": 16,
@@ -336,7 +379,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "requirement",
-      "reason_after": "Echo confirmed severe, critical aortic stenosis, so valve dysfunction is not only moderate."
+      "reason_after": "The patient has severe, critical aortic stenosis, so the valve dysfunction is not only moderate."
     },
     {
       "rule": 17,
@@ -346,7 +389,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "disqualifier",
-      "reason_after": "The patient is a man, so this does not apply."
+      "reason_after": "The patient is a man, so he is not pregnant or breastfeeding."
     },
     {
       "rule": 18,
@@ -356,7 +399,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "disqualifier",
-      "reason_after": "The note documents only mild MR."
+      "reason_after": "The note describes only mild MR."
     },
     {
       "rule": 19,
@@ -366,7 +409,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "No neutrophil count is reported."
+      "reason_after": "No blood counts given."
     },
     {
       "rule": 20,
@@ -374,9 +417,9 @@
       "quote": "Patients on dialysis or with transplanted organs",
       "you": "unknown",
       "before": "unknown",
-      "after": "unknown",
+      "after": "not_met",
       "direction": "disqualifier",
-      "reason_after": "Dialysis and organ transplant are not mentioned."
+      "reason_after": "No dialysis or transplanted organs are mentioned."
     },
     {
       "rule": 21,
@@ -394,9 +437,9 @@
       "quote": "Planned for AVR within 8 weeks after enrollment",
       "you": "unknown",
       "before": "met",
-      "after": "unknown",
+      "after": "met",
       "direction": "requirement",
-      "reason_after": "Valve replacement is being planned, but the timing relative to enrollment is not stated."
+      "reason_after": "He is undergoing preoperative workup for valve replacement; the timing is not stated."
     },
     {
       "rule": 23,
@@ -406,7 +449,7 @@
       "before": "not_met",
       "after": "met",
       "direction": "requirement",
-      "reason_after": "The note documents only one course of field radiation, t10-l1."
+      "reason_after": "Note documents a single course of field radiation to T10-L1."
     },
     {
       "rule": 24,
@@ -416,7 +459,7 @@
       "before": "unknown",
       "after": "unknown",
       "direction": "requirement",
-      "reason_after": "The note does not report a Glasgow coma score."
+      "reason_after": "No Glasgow coma score is recorded, though the patient was ambulating and conversant."
     },
     {
       "rule": 25,
@@ -426,7 +469,7 @@
       "before": "not_met",
       "after": "not_met",
       "direction": "disqualifier",
-      "reason_after": "The patient is a man, so this does not apply."
+      "reason_after": "The patient is a man, so this condition does not apply."
     },
     {
       "rule": 26,
@@ -444,9 +487,9 @@
       "quote": "Patients who receive statins treatment or other lipid lowering drug or if they have indication to be treated according to the current clinical practice guidelines.",
       "you": "unknown",
       "before": "met",
-      "after": "unknown",
+      "after": "met",
       "direction": "disqualifier",
-      "reason_after": "Hyperlipidemia and carotid plaque suggest a possible indication, but lipid treatment and lipid levels are not reported, so this needs review."
+      "reason_after": "Hyperlipidemia with carotid plaque, hypertension and tobacco use indicates lipid-lowering therapy under current guidelines, although no current drug is listed."
     },
     {
       "rule": 28,
@@ -456,7 +499,7 @@
       "before": "met",
       "after": "met",
       "direction": "requirement",
-      "reason_after": "Biopsy showed anaplastic astrocytoma and the tumor is described as unresectable."
+      "reason_after": "Biopsy showed anaplastic astrocytoma, the tumor is unresectable, and the patient is an adult."
     },
     {
       "rule": 29,
@@ -466,7 +509,7 @@
       "before": "met",
       "after": "met",
       "direction": "requirement",
-      "reason_after": "The mass was biopsied before radiation and chemotherapy."
+      "reason_after": "The tumor was biopsied before radiation and chemotherapy."
     },
     {
       "rule": 30,

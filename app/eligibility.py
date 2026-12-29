@@ -2,7 +2,8 @@
 
 For each rule the model says two separate things:
   answer     is the statement, read literally, true of the patient?
-  direction  does the wording require that statement, or rule the patient out if true?
+  direction  does the wording require that statement, rule the patient out if true, or
+             only permit something?
 Code combines the two. Nothing counts unless the quote is really in the trial text.
 """
 
@@ -16,8 +17,8 @@ from app.criteria import split_criteria
 
 Answer = Literal["met", "not_met", "unknown"]
 Section = Literal["inclusion", "exclusion"]
-Direction = Literal["requirement", "disqualifier", "ambiguous"]
-Effect = Literal["pass", "fail", "open", "review"]
+Direction = Literal["requirement", "disqualifier", "permission", "ambiguous"]
+Effect = Literal["pass", "fail", "open", "review", "none"]
 Overall = Literal["excluded", "eligible", "uncertain"]
 
 SYSTEM_PROMPT = """You check whether a patient fits a clinical trial's eligibility rules.
@@ -29,6 +30,13 @@ For every rule in <trial_rules>, return:
   "requirement": the sentence states something the patient must satisfy, including "must",
   "no ..." and "may not have ...".
   "disqualifier": it names a condition that rules the patient out.
+  A sentence saying what patients must or may not do, have or have had is a "requirement"
+  even when it is negative and sits under Exclusion. A "disqualifier" just names the
+  condition, such as "Pregnant women" or "Prior organ transplant".
+  "permission": it only says something is allowed or not required, so no patient can be
+  excluded by it, such as "Concurrent corticosteroids allowed". If it sets any limit or
+  condition ("allowed if", "up to one", "at least 4 weeks since"), it is a "requirement",
+  and the statement is that the patient is within the limit.
   "ambiguous": you cannot reliably tell which.
   The section heading is only a hint: some rules under Exclusion are written as requirements.
 - answer: "met" if the patient note shows the statement, read literally and including any
@@ -74,6 +82,8 @@ def effect(rule: CheckedRule) -> Effect:
     """What one rule does to the patient. Decided by code, from direction and answer."""
     if rule.direction == "ambiguous":
         return "review"  # a person decides; never guess the direction
+    if rule.direction == "permission":
+        return "none"  # it cannot exclude anyone, so the answer does not matter
     if rule.answer == "unknown":
         return "open"
     wanted = "met" if rule.direction == "requirement" else "not_met"
@@ -133,7 +143,7 @@ def overall(rules: Sequence[CheckedRule], criteria: str) -> Overall:
     skipped = (inclusion.strip() and "inclusion" not in sections) or (
         exclusion.strip() and "exclusion" not in sections
     )
-    passed = all(rule.section is not None for rule in rules) and set(effects) == {"pass"}
+    passed = all(rule.section is not None for rule in rules) and set(effects) - {"none"} == {"pass"}
     return "eligible" if passed and not skipped else "uncertain"
 
 
