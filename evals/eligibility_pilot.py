@@ -2,7 +2,7 @@
 
 python -m evals.eligibility_pilot          shows the plan, spends nothing
 python -m evals.eligibility_pilot --run    calls the model (costs money)
-Add --strong to use the stronger, dearer model.
+Add --strong to use the stronger, dearer model, or --route to use both.
 """
 
 import argparse
@@ -11,8 +11,9 @@ from collections import Counter
 from pathlib import Path
 
 from app.corpus import iter_trials
-from app.eligibility import SYSTEM_PROMPT, TrialAnswers, check_quotes, overall, user_prompt
+from app.eligibility import SYSTEM_PROMPT, user_prompt
 from app.llm import CHEAP, MAX_TOKENS, STRONG, BadReply, Model
+from app.routing import check_with, route
 from app.spend import Cache, Ledger, cost
 from evals.bootstrap import RANKINGS
 from evals.run import RAW
@@ -28,9 +29,14 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--patients", type=int, default=3)
-    parser.add_argument("--strong", action="store_true")
+    which = parser.add_mutually_exclusive_group()
+    which.add_argument("--strong", action="store_true")
+    which.add_argument("--route", action="store_true")
     args = parser.parse_args()
     name = STRONG if args.strong else CHEAP
+    label = "routed" if args.route else name
+    # Routing may call both models on every trial, so its worst case counts both.
+    used = [CHEAP, STRONG] if args.route else [name]
 
     rankings = json.loads(RANKINGS.read_text())[BASE]
     topics = load_topics(RAW / "topics2021.xml")
@@ -47,33 +53,37 @@ def main() -> None:
     jobs = [(p, trial) for p in patients for trial in rankings[p][:TOP]]
     prompts = [user_prompt(topics[p], criteria[trial]) for p, trial in jobs]
     ledger = Ledger(Path("data/spend.jsonl"), CAP)
-    worst = sum(cost(name, len(SYSTEM_PROMPT + text) // 2, MAX_TOKENS) for text in prompts)
-    print(f"{len(jobs)} checks with {name}; at most ${worst:.2f}; spent ${ledger.spent():.2f}")
+    worst = sum(
+        cost(m, len(SYSTEM_PROMPT + text) // 2, MAX_TOKENS) for text in prompts for m in used
+    )
+    print(f"{len(jobs)} checks with {label}; at most ${worst:.2f}; spent ${ledger.spent():.2f}")
     if not args.run:
         return
 
     model = Model(ledger, Cache(Path("cache/llm")))
     results = []
-    for (patient, trial), prompt in zip(jobs, prompts, strict=True):
+    for patient, trial in jobs:
+        note, text = topics[patient], criteria[trial]
         try:
-            answers = model.ask(name, SYSTEM_PROMPT, prompt, TrialAnswers).rules
+            check = route(model, note, text) if args.route else check_with(model, name, note, text)
         except (BadReply, ValueError) as error:
             print(f"patient {patient} {trial}: skipped ({error})")
             continue
-        rules = check_quotes(answers, criteria[trial])
         results.append(
             {
                 "patient": patient,
                 "trial": trial,
-                "verdict": overall(rules, criteria[trial]),
+                "verdict": check.verdict,
+                "model": check.model,
                 "expert": GRADES[qrels[patient].get(trial)],
-                "bad_quotes": sum(rule.section is None for rule in rules),
-                "rules": [rule.model_dump() for rule in rules],
+                "bad_quotes": sum(rule.section is None for rule in check.rules),
+                "rules": [rule.model_dump() for rule in check.rules],
             }
         )
-    Path(f"data/eligibility_pilot_{name}.json").write_text(json.dumps(results, indent=2))
+    Path(f"data/eligibility_pilot_{label}.json").write_text(json.dumps(results, indent=2))
     pairs = Counter((r["verdict"], r["expert"]) for r in results)
     print("(our verdict, expert grade):", dict(pairs))
+    print("verdict came from:", dict(Counter(r["model"] for r in results)))
     total = sum(len(r["rules"]) for r in results)
     print(f"quotes not found: {sum(r['bad_quotes'] for r in results)} of {total}")
     print(f"spent in total: ${ledger.spent():.4f}")
