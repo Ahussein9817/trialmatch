@@ -1,0 +1,482 @@
+{
+  "rules_judged": 30,
+  "agree_before": 23,
+  "agree_after": 25,
+  "not_matched_after": [],
+  "verdicts_before": {
+    "excluded / excluded": 12,
+    "uncertain / eligible": 1,
+    "excluded / eligible": 5,
+    "uncertain / not relevant": 1,
+    "excluded / not judged": 4,
+    "uncertain / not judged": 7
+  },
+  "verdicts_after": {
+    "excluded / excluded": 12,
+    "uncertain / eligible": 1,
+    "excluded / eligible": 5,
+    "uncertain / not relevant": 1,
+    "excluded / not judged": 5,
+    "uncertain / not judged": 6
+  },
+  "verdict_changes": [
+    {
+      "patient": "3",
+      "trial": "NCT02531906",
+      "before": "uncertain",
+      "after": "excluded",
+      "expert": "not judged"
+    }
+  ],
+  "remaining_disagreements": [
+    {
+      "rule": 11,
+      "patient": "1",
+      "quote": "No more than 1 prior chemotherapy regimen allowed for patients with glioblastoma",
+      "you": "unknown",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "The patient has had at least two chemotherapy regimens, temozolomide and then CPT-11 with Avastin."
+    },
+    {
+      "rule": 15,
+      "patient": "3",
+      "quote": "Spontaneous intracerebral hemorrhage secondary to an underlying structural cause identified by brain imaging, (ie, vascular malformation, aneurysm, tumor);",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "disqualifier",
+      "reason_after": "Cerebral angiogram showed an arteriovenous malformation consistent with AVM."
+    },
+    {
+      "rule": 23,
+      "patient": "1",
+      "quote": "Patients may not have previously been treated with >1 course of radiotherapy.",
+      "you": "unknown",
+      "before": "not_met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "The note documents only one course of field radiation, t10-l1."
+    },
+    {
+      "rule": 24,
+      "patient": "3",
+      "quote": "Patients with a Glasgow coma score of 5 or more.",
+      "you": "met",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "The note does not report a Glasgow coma score."
+    },
+    {
+      "rule": 28,
+      "patient": "1",
+      "quote": "Histologically or cytologically confirmed incurable adult anaplastic astrocytoma",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "Biopsy showed anaplastic astrocytoma and the tumor is described as unresectable."
+    }
+  ],
+  "human_review": [
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Anaplastic astrocytoma"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Mixed oligodendroglial/astrocytic tumors"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Increased cellularity, pleomorphism, and nuclear atypia allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Patients with prior biopsy proven low grade astrocytoma who now have anaplastic astrocytoma and have had no prior radiotherapy or chemotherapy also eligible"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00004259",
+      "quote": "Pathologic evidence of local meningeal infiltration by underlying tumor allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00114140",
+      "quote": "- Neurofibromatosis allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00114140",
+      "quote": "- MRI of the spine or CSF cytology are not required for patients without symptoms\nof spinal/cranial meningeal disease progression"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00003470",
+      "quote": "Concurrent corticosteroids allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00003470",
+      "quote": "Prior cytodifferentiating agent allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00003537",
+      "quote": "Concurrent corticosteroids for cerebral edema allowed"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00003537",
+      "quote": "See Disease Characteristics"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00783393",
+      "quote": "prior chemotherapy with up to one nitrosourea-containing regimen."
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00783393",
+      "quote": "For subjects who had surgical resection of tumor at first relapse:"
+    },
+    {
+      "patient": "1",
+      "trial": "NCT00389090",
+      "quote": "Temozolomide-resistant defined as patients who have progressed while receiving or within 8 weeks of completing the last dose of temozolomide."
+    },
+    {
+      "patient": "1",
+      "trial": "NCT01721577",
+      "quote": "Prior anti-tumor therapy, as follows: at least 12-weeks from radiation therapy; at"
+    },
+    {
+      "patient": "2",
+      "trial": "NCT04663334",
+      "quote": "For female of childbearing age, active contraceptive method is recommended."
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01275339",
+      "quote": "Any condition which the PI determines will place the subject at increased risk or is\nlikely to yield unreliable data"
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01638156",
+      "quote": "An eGFR < 30 mL/min/1.73m2 of body surface area or acute kidney injury will be a contraindication to gadolinium contrast administration, and participants with insufficient kidney function immediately before the 6-month cardiac MRI will undergo an MRI without contrast-enhancement and will continue on-study."
+    },
+    {
+      "patient": "2",
+      "trial": "NCT01272388",
+      "quote": "If a subject requires ongoing use of an alpha antagonist typically used for benign\nprostatic hyperplasia (BPH) (prazosin, terazosin, doxazosin, or tamsulosin), SBP < 120\nmmHg or MAP < 80 mmHg is excluded"
+    }
+  ],
+  "rules": [
+    {
+      "rule": 1,
+      "patient": "1",
+      "quote": "No spinal cord tumors, spinal drop metastases, or metastases to noncontiguous meninges",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "Patient has a spinal cord conus tumor."
+    },
+    {
+      "rule": 2,
+      "patient": "1",
+      "quote": "At least 4 weeks since prior chemotherapy (6 weeks for nitrosoureas) and recovered",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "Dates of the last chemotherapy are not given."
+    },
+    {
+      "rule": 3,
+      "patient": "1",
+      "quote": "No prior radiotherapy to the head and neck unless head and neck radiotherapy clearly\nexcluded the brain (e.g., localized radiotherapy to the vocal cords)",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "Only T10-L1 radiation is described, and head and neck radiation history is not addressed."
+    },
+    {
+      "rule": 4,
+      "patient": "1",
+      "quote": "Subjects previously treated with temozolomide.",
+      "you": "met",
+      "before": "met",
+      "after": "met",
+      "direction": "disqualifier",
+      "reason_after": "The patient received 11 cycles of temozolomide."
+    },
+    {
+      "rule": 5,
+      "patient": "2",
+      "quote": "Current or recent (\u2264 30 days) acute coronary syndrome",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "disqualifier",
+      "reason_after": "Catheterization showed no flow-limiting coronary disease, but the note does not address acute coronary syndrome."
+    },
+    {
+      "rule": 6,
+      "patient": "3",
+      "quote": "Not attributable to a known underlying intracranial aneurysm, arteriovenous malformation, cerebral cavernous malformation, dural arteriovenous fistula, intracranial venous thrombosis",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "Angiogram showed an arteriovenous malformation, which is the likely cause of the hemorrhage."
+    },
+    {
+      "rule": 7,
+      "patient": "1",
+      "quote": "Must be able to receive an MRI",
+      "you": "met",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "The patient has had MRI imaging of the spine."
+    },
+    {
+      "rule": 8,
+      "patient": "2",
+      "quote": "Left ventricular ejection fraction < 40% on preoperative testing.",
+      "you": "met",
+      "before": "met",
+      "after": "met",
+      "direction": "disqualifier",
+      "reason_after": "EF was 25%, which is below 40%."
+    },
+    {
+      "rule": 9,
+      "patient": "1",
+      "quote": "KPS >= 70%.",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "No Karnofsky performance score is documented."
+    },
+    {
+      "rule": 10,
+      "patient": "3",
+      "quote": "Ability to swallow and retain oral medication or take through a feeding tube",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "The note does not address swallowing or feeding tube use."
+    },
+    {
+      "rule": 11,
+      "patient": "1",
+      "quote": "No more than 1 prior chemotherapy regimen allowed for patients with glioblastoma",
+      "you": "unknown",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "The patient has had at least two chemotherapy regimens, temozolomide and then CPT-11 with Avastin."
+    },
+    {
+      "rule": 12,
+      "patient": "3",
+      "quote": "Any condition which in the investigator?s opinion deems the patient an unsuitable candidate to receive study drug.",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "disqualifier",
+      "reason_after": "No investigator opinion is recorded."
+    },
+    {
+      "rule": 13,
+      "patient": "2",
+      "quote": "Females that are pregnant or believe they may be pregnant",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "disqualifier",
+      "reason_after": "The patient is male."
+    },
+    {
+      "rule": 14,
+      "patient": "2",
+      "quote": "Left ventricular hypertrophy",
+      "you": "met",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "Repeat echo showed left ventricular hypertrophy."
+    },
+    {
+      "rule": 15,
+      "patient": "3",
+      "quote": "Spontaneous intracerebral hemorrhage secondary to an underlying structural cause identified by brain imaging, (ie, vascular malformation, aneurysm, tumor);",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "disqualifier",
+      "reason_after": "Cerebral angiogram showed an arteriovenous malformation consistent with AVM."
+    },
+    {
+      "rule": 16,
+      "patient": "2",
+      "quote": "Valve dysfunction only moderate: in case of aortic stenosis with average gradient < 30 mmHg and in case of aortic regurgitation a vena contracta < 7 mm or a jet with < 10 mm.",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "Echo confirmed severe, critical aortic stenosis, so valve dysfunction is not only moderate."
+    },
+    {
+      "rule": 17,
+      "patient": "1",
+      "quote": "Pregnant or breast feeding women.",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "disqualifier",
+      "reason_after": "The patient is a man, so this does not apply."
+    },
+    {
+      "rule": 18,
+      "patient": "2",
+      "quote": "Concomitant moderate-severe mitral valve regurgitation",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "disqualifier",
+      "reason_after": "The note documents only mild MR."
+    },
+    {
+      "rule": 19,
+      "patient": "1",
+      "quote": "Absolute neutrophil count \u2265 1,500/mm^3",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "No neutrophil count is reported."
+    },
+    {
+      "rule": 20,
+      "patient": "3",
+      "quote": "Patients on dialysis or with transplanted organs",
+      "you": "unknown",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "disqualifier",
+      "reason_after": "Dialysis and organ transplant are not mentioned."
+    },
+    {
+      "rule": 21,
+      "patient": "2",
+      "quote": "EF \u2265 50%",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "EF was 25%."
+    },
+    {
+      "rule": 22,
+      "patient": "2",
+      "quote": "Planned for AVR within 8 weeks after enrollment",
+      "you": "unknown",
+      "before": "met",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "Valve replacement is being planned, but the timing relative to enrollment is not stated."
+    },
+    {
+      "rule": 23,
+      "patient": "1",
+      "quote": "Patients may not have previously been treated with >1 course of radiotherapy.",
+      "you": "unknown",
+      "before": "not_met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "The note documents only one course of field radiation, t10-l1."
+    },
+    {
+      "rule": 24,
+      "patient": "3",
+      "quote": "Patients with a Glasgow coma score of 5 or more.",
+      "you": "met",
+      "before": "unknown",
+      "after": "unknown",
+      "direction": "requirement",
+      "reason_after": "The note does not report a Glasgow coma score."
+    },
+    {
+      "rule": 25,
+      "patient": "1",
+      "quote": "Women of childbearing potential not using an effective method of contraception.",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "disqualifier",
+      "reason_after": "The patient is a man, so this does not apply."
+    },
+    {
+      "rule": 26,
+      "patient": "1",
+      "quote": "No postoperative radiation or chemotherapy",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "The patient received field radiation and then temozolomide and CPT-11 with Avastin."
+    },
+    {
+      "rule": 27,
+      "patient": "2",
+      "quote": "Patients who receive statins treatment or other lipid lowering drug or if they have indication to be treated according to the current clinical practice guidelines.",
+      "you": "unknown",
+      "before": "met",
+      "after": "unknown",
+      "direction": "disqualifier",
+      "reason_after": "Hyperlipidemia and carotid plaque suggest a possible indication, but lipid treatment and lipid levels are not reported, so this needs review."
+    },
+    {
+      "rule": 28,
+      "patient": "1",
+      "quote": "Histologically or cytologically confirmed incurable adult anaplastic astrocytoma",
+      "you": "unknown",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "Biopsy showed anaplastic astrocytoma and the tumor is described as unresectable."
+    },
+    {
+      "rule": 29,
+      "patient": "1",
+      "quote": "Tumor subtotally resected or biopsied prior to therapy",
+      "you": "met",
+      "before": "met",
+      "after": "met",
+      "direction": "requirement",
+      "reason_after": "The mass was biopsied before radiation and chemotherapy."
+    },
+    {
+      "rule": 30,
+      "patient": "2",
+      "quote": "Left ventricular ejection fraction \u2265 40% on preoperative testing.",
+      "you": "not_met",
+      "before": "not_met",
+      "after": "not_met",
+      "direction": "requirement",
+      "reason_after": "EF was 25%."
+    }
+  ]
+}

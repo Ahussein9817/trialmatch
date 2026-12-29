@@ -13,7 +13,7 @@ from pathlib import Path
 from app.corpus import iter_trials
 from app.eligibility import SYSTEM_PROMPT, user_prompt
 from app.llm import CHEAP, MAX_TOKENS, STRONG, BadReply, Model
-from app.routing import check_with, route
+from app.routing import check_with, review_queue, route
 from app.spend import Cache, Ledger, cost
 from evals.bootstrap import RANKINGS
 from evals.run import RAW
@@ -29,6 +29,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--patients", type=int, default=3)
+    parser.add_argument("--cap", type=float, default=CAP, help="stop at this total spend")
     which = parser.add_mutually_exclusive_group()
     which.add_argument("--strong", action="store_true")
     which.add_argument("--route", action="store_true")
@@ -52,7 +53,7 @@ def main() -> None:
 
     jobs = [(p, trial) for p in patients for trial in rankings[p][:TOP]]
     prompts = [user_prompt(topics[p], criteria[trial]) for p, trial in jobs]
-    ledger = Ledger(Path("data/spend.jsonl"), CAP)
+    ledger = Ledger(Path("data/spend.jsonl"), min(args.cap, CAP))
     worst = sum(
         cost(m, len(SYSTEM_PROMPT + text) // 2, MAX_TOKENS) for text in prompts for m in used
     )
@@ -78,12 +79,14 @@ def main() -> None:
                 "expert": GRADES[qrels[patient].get(trial)],
                 "bad_quotes": sum(rule.section is None for rule in check.rules),
                 "rules": [rule.model_dump() for rule in check.rules],
+                "needs_review": review_queue(check.rules),
             }
         )
     Path(f"data/eligibility_pilot_{label}.json").write_text(json.dumps(results, indent=2))
     pairs = Counter((r["verdict"], r["expert"]) for r in results)
     print("(our verdict, expert grade):", dict(pairs))
     print("verdict came from:", dict(Counter(r["model"] for r in results)))
+    print("rules for human review:", sum(len(r["needs_review"]) for r in results))
     total = sum(len(r["rules"]) for r in results)
     print(f"quotes not found: {sum(r['bad_quotes'] for r in results)} of {total}")
     print(f"spent in total: ${ledger.spent():.4f}")

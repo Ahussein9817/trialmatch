@@ -2,7 +2,7 @@ from typing import Any
 
 from app.eligibility import TrialAnswers
 from app.llm import CHEAP, STRONG, BadReply
-from app.routing import route
+from app.routing import review_queue, route
 
 CRITERIA = """Inclusion Criteria:
 - Age 18 or older
@@ -11,7 +11,12 @@ CRITERIA = """Inclusion Criteria:
 
 def replies(*answers: tuple[str, str]) -> TrialAnswers:
     return TrialAnswers.model_validate(
-        {"rules": [{"quote": q, "answer": a, "reason": "r"} for q, a in answers]}
+        {
+            "rules": [
+                {"quote": q, "direction": "requirement", "answer": a, "reason": "r"}
+                for q, a in answers
+            ]
+        }
     )
 
 
@@ -46,3 +51,12 @@ def test_failed_recheck_becomes_uncertain() -> None:
     cheap = replies(("Age 18 or older", "met"), ("Confirmed glioma", "met"))
     check = route(FakeModel(cheap, None), "note", CRITERIA)  # type: ignore[arg-type]
     assert check.verdict == "uncertain"
+
+
+def test_models_reading_opposite_directions_go_to_review() -> None:
+    cheap = replies(("Age 18 or older", "met"), ("Confirmed glioma", "not_met"))
+    strong = replies(("Age 18 or older", "met"), ("Confirmed glioma", "met"))
+    strong.rules[1].direction = "disqualifier"  # would exclude on its own
+    check = route(FakeModel(cheap, strong), "note", CRITERIA)  # type: ignore[arg-type]
+    assert check.verdict == "uncertain"
+    assert review_queue(check.rules) == ["Confirmed glioma"]

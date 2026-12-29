@@ -1,4 +1,4 @@
-from app.eligibility import RuleAnswer, check_quotes, overall
+from app.eligibility import RuleAnswer, check_quotes, effect, mark_disputed, overall, rule_key
 
 CRITERIA = """Inclusion Criteria:
 - Age 18 or older
@@ -8,8 +8,12 @@ Exclusion Criteria:
   breastfeeding"""
 
 
-def answer(quote: str, value: str) -> RuleAnswer:
-    return RuleAnswer.model_validate({"quote": quote, "answer": value, "reason": "r"})
+def answer(quote: str, value: str, direction: str | None = None) -> RuleAnswer:
+    if direction is None:
+        direction = "disqualifier" if quote.startswith(("Pregnant", "Smoker")) else "requirement"
+    return RuleAnswer.model_validate(
+        {"quote": quote, "direction": direction, "answer": value, "reason": "r"}
+    )
 
 
 def verdict(*answers: RuleAnswer) -> str:
@@ -61,3 +65,49 @@ def test_skipping_the_exclusion_rules_is_not_eligible() -> None:
 
 def test_invented_exclusion_cannot_exclude() -> None:
     assert verdict(answer("Smoker", "met")) == "uncertain"
+
+
+# Rules 7 and 23 of the hand-check: requirements that a trial lists under Exclusion.
+FLIPPED = """Inclusion Criteria:
+- Confirmed glioma
+Exclusion Criteria:
+- Must be able to receive an MRI
+- Patients may not have previously been treated with >1 course of radiotherapy."""
+MRI = "Must be able to receive an MRI"
+COURSES = "Patients may not have previously been treated with >1 course of radiotherapy."
+
+
+def flipped(quote: str, value: str, direction: str = "requirement") -> str:
+    rules = check_quotes(
+        [answer("Confirmed glioma", "met"), answer(MRI, "met"), answer(COURSES, "met"),
+         answer(quote, value, direction)],
+        FLIPPED,
+    )
+    return overall(rules, FLIPPED)
+
+
+def test_rule_7_meeting_a_requirement_under_exclusion_passes() -> None:
+    (rule,) = check_quotes([answer(MRI, "met", "requirement")], FLIPPED)
+    assert (rule.section, effect(rule)) == ("exclusion", "pass")
+    assert flipped(MRI, "met") == "eligible"
+    assert flipped(MRI, "not_met") == "excluded"
+
+
+def test_rule_23_negated_requirement_under_exclusion() -> None:
+    assert flipped(COURSES, "met") == "eligible"
+    assert flipped(COURSES, "not_met") == "excluded"
+    (rule,) = check_quotes([answer(COURSES, "unknown", "requirement")], FLIPPED)
+    assert effect(rule) == "open"
+
+
+def test_ambiguous_direction_never_decides() -> None:
+    for value in ("met", "not_met", "unknown"):
+        (rule,) = check_quotes([answer(MRI, value, "ambiguous")], FLIPPED)
+        assert effect(rule) == "review"
+    rules = check_quotes([answer("Confirmed glioma", "met"), answer(MRI, "met")], FLIPPED)
+    assert overall(mark_disputed(rules, {rule_key(MRI)}), FLIPPED) == "uncertain"
+
+
+def test_a_bullet_or_number_does_not_change_which_rule_it_is() -> None:
+    assert rule_key("- Must be able") == rule_key("2) Must be able") == rule_key("must be able")
+    assert rule_key("2 prior regimens") == "2 prior regimens"

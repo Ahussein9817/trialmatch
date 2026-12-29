@@ -45,7 +45,11 @@ class FakeModel:
         self.calls += 1
         quote, answer = ("No glioma", "not_met") if "No glioma" in user else ("Glioma", "met")
         return TrialAnswers.model_validate(
-            {"rules": [{"quote": quote, "answer": answer, "reason": "r"}]}
+            {
+                "rules": [
+                    {"quote": quote, "direction": "requirement", "answer": answer, "reason": "r"}
+                ]
+            }
         )
 
 

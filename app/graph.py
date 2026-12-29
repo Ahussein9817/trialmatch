@@ -11,7 +11,7 @@ from langgraph.graph import END, START, StateGraph
 
 from app.llm import BadReply, Model
 from app.parse_patient import parse_patient
-from app.routing import route
+from app.routing import review_queue, route
 from app.schema import Trial
 
 ORDER = {"eligible": 0, "uncertain": 1, "excluded": 2, None: 1}
@@ -55,6 +55,7 @@ def build(
                     "verdict": result.verdict,
                     "model": result.model,
                     "rules": [rule.model_dump() for rule in result.rules],
+                    "needs_review": review_queue(result.rules),
                 }
             except (BadReply, ValueError):
                 update = {"verdict": "uncertain"}  # fail closed

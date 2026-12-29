@@ -9,7 +9,10 @@ from app.eligibility import (
     Overall,
     TrialAnswers,
     check_quotes,
+    effect,
+    mark_disputed,
     overall,
+    rule_key,
     user_prompt,
 )
 from app.llm import CHEAP, STRONG, BadReply, Model
@@ -24,10 +27,23 @@ class Check:
 
 def deciding_rules(rules: Sequence[CheckedRule]) -> int:
     """How many rules, on their own, would exclude the patient."""
-    return sum(
-        (rule.section, rule.answer) in (("exclusion", "met"), ("inclusion", "not_met"))
-        for rule in rules
-    )
+    return sum(effect(rule) == "fail" for rule in rules)
+
+
+def review_queue(rules: Sequence[CheckedRule]) -> list[str]:
+    """Quotes whose direction a person has to decide."""
+    return [rule.quote for rule in rules if effect(rule) == "review"]
+
+
+def disputed_quotes(first: Sequence[CheckedRule], second: Sequence[CheckedRule]) -> set[str]:
+    """Rules the cheap model could not direct, or where the two models read opposite ways."""
+    earlier = {rule_key(rule.quote): rule.direction for rule in first}
+    found = {quote for quote, direction in earlier.items() if direction == "ambiguous"}
+    return found | {
+        rule_key(rule.quote)
+        for rule in second
+        if earlier.get(rule_key(rule.quote), rule.direction) != rule.direction
+    }
 
 
 def needs_second_look(rules: Sequence[CheckedRule], verdict: Overall) -> bool:
@@ -50,7 +66,9 @@ def route(model: Model, note: str, criteria: str) -> Check:
     if not needs_second_look(first.rules, first.verdict):
         return first
     try:
-        return check_with(model, STRONG, note, criteria)
+        second = check_with(model, STRONG, note, criteria)
     except (BadReply, ValueError):
         # No second opinion, so do not stand behind the fragile first one.
         return Check("uncertain", first.rules, first.model)
+    rules = mark_disputed(second.rules, disputed_quotes(first.rules, second.rules))
+    return Check(overall(rules, criteria), rules, STRONG)
