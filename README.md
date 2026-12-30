@@ -6,6 +6,43 @@ checks their eligibility rules one by one, with a quote from the trial for every
 **Research decision support only. Not medical advice. Use synthetic patients only.**
 No clinician has checked any output.
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    N[Patient note] --> K[Keyword search, BM25]
+    N --> E[Embedding search]
+    K --> F[Fuse the two rankings]
+    E --> F
+    F --> A[Age and sex filter]
+    A --> R[Ranked trials]
+    R -->|optional, paid| C[Cheap model reads each rule]
+    C -->|fragile result| S[Stronger model rechecks]
+    C --> Q[Quote check and verdict, in code]
+    S --> Q
+    Q --> V[eligible / uncertain / excluded]
+    Q --> H[Rules for human review]
+```
+
+## Example
+
+One trial from the 2022 test, shortened. The patient is synthetic.
+
+**Input**
+
+> A 49-year-old man comes to the office because of the bulging in his groin. [...] He is
+> referred to a surgeon and scheduled to undergo elective laparoscopic hernia repair.
+
+**Output** for [NCT04792164](https://clinicaltrials.gov/study/NCT04792164): `excluded`
+(4 of its 9 rules shown)
+
+| Trial's words | Kind | Is it true? | Effect | Model's reason |
+|---|---|---|---|---|
+| "Age from 18-70. (70 with no other comorbiditeis)" | requirement | met | passes | The patient is 49 years old, within the 18-70 range. |
+| "Open inguinal hernia repair." | requirement | not met | fails | The note describes a planned elective laparoscopic repair, not an open repair. |
+| "Laparoscopic inguinal hernia." | disqualifier | met | fails | The note says he is scheduled for elective laparoscopic hernia repair. |
+| "General Anesthesia." | requirement | unknown | open | The note does not state the type of anesthesia planned. |
+
 ## Results
 
 The system was frozen (git tag `frozen-for-2022`) before the 2022 patients were opened.
@@ -30,6 +67,9 @@ blended with the fused ranking, 0.457 and 0.437.
 ### Eligibility: 2022, first 20 patients, top 10 trials each
 
 198 of 200 checks completed (two hit the model's output limit).
+
+> **The eligibility stage is experimental.** It wrongly excluded 17 of 82 trials that
+> experts marked eligible (21%). Do not use it to rule a real patient out of a trial.
 
 | System verdict | Expert: eligible | excluded | not relevant | not judged |
 |---|---|---|---|---|
@@ -63,6 +103,17 @@ exclusions involve trials with more than one patient group or route in.
    the two read in opposite directions go to human review.
 
 Model replies are cached on disk, and every paid call is checked against a spending cap.
+
+## Tech stack
+
+| Part | Used |
+|---|---|
+| Language | Python 3.12, Pydantic |
+| Search | bm25s, sentence-transformers (`BAAI/bge-small-en-v1.5`), NumPy, reciprocal rank fusion |
+| Language models | Claude API with structured outputs and tool use |
+| Service | FastAPI, LangGraph |
+| Quality | pytest, ruff, mypy (strict), GitHub Actions |
+| Tracking and packaging | MLflow, Docker |
 
 ## Run it
 
