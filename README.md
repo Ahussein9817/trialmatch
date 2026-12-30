@@ -11,6 +11,10 @@ assessment.
 **Research prototype only. It uses synthetic patient descriptions and is not intended for
 clinical decisions.** No clinician has checked any output.
 
+**[Open the replay demo](https://ahussein9817.github.io/trialmatch/)**: browse saved results
+for 20 synthetic patients, rule by rule. It does not run a live search. Rebuild its data with
+`python -m demo.build`.
+
 ## How it fits together
 
 ```mermaid

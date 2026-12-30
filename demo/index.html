@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>TrialMatch: replay demo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;600;700&family=Noto+Sans:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --bg:#f5f7f9; --card:#fff; --ink:#14232b; --soft:#526670; --line:#dde5e9; --accent:#0e6e85;
+    --tint:#e8f4f6; --good:#14744a; --warn:#8f5a00; --bad:#b02a2a; --none:#7b8a92;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0f1518; --card:#171f23; --ink:#e6eef1; --soft:#9fb1b9; --line:#29353b; --accent:#5cc3da;
+      --tint:#142b31; --good:#5ecf95; --warn:#e5b35a; --bad:#f28d8d; --none:#7f8f96;
+    }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 "Noto Sans", system-ui, sans-serif; }
+  h1, h2, h3 { font-family:Figtree, system-ui, sans-serif; line-height:1.25; margin:0; }
+  a { color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 20px; }
+  .soft { color:var(--soft); font-size:.87rem; }
+
+  header { background:var(--card); border-bottom:1px solid var(--line); padding:28px 0 22px; }
+  header h1 { font-size:1.9rem; letter-spacing:-.02em; }
+  header p { margin:6px 0 0; max-width:62ch; }
+  .notice { display:inline-block; margin-top:14px; padding:4px 12px; border-radius:99px;
+            background:var(--tint); font-size:.82rem; font-weight:600; }
+
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px; }
+  .stat { border:1px solid var(--line); border-radius:12px; padding:12px 16px; }
+  .stat b { display:block; font:700 1.6rem/1.2 Figtree, sans-serif; font-variant-numeric:tabular-nums; }
+  .stat span { display:block; font-size:.82rem; color:var(--soft); line-height:1.45; }
+
+  .layout { display:grid; grid-template-columns:280px minmax(0,1fr); gap:24px; padding-top:24px; padding-bottom:48px; }
+  nav h2, .label { font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.08em;
+                   color:var(--soft); margin:0 0 8px; }
+  nav { position:sticky; top:16px; align-self:start; }
+  #patients { list-style:none; margin:0; padding:0; max-height:calc(100vh - 60px); overflow-y:auto; }
+  #patients button { display:block; width:100%; text-align:left; font:inherit; color:inherit; cursor:pointer;
+                     background:none; border:1px solid transparent; border-radius:10px; padding:8px 12px; }
+  #patients button:hover { background:var(--card); }
+  #patients button[aria-current="true"] { background:var(--card); border-color:var(--accent); }
+  #patients b { font-family:Figtree, sans-serif; }
+  #patients span { display:block; font-size:.8rem; color:var(--soft); white-space:nowrap; overflow:hidden;
+                   text-overflow:ellipsis; }
+  #select { display:none; width:100%; font:inherit; padding:10px; border-radius:10px; background:var(--card);
+            color:var(--ink); border:1px solid var(--line); }
+
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+  #note { margin:0; }
+
+  .filters { display:flex; flex-wrap:wrap; gap:8px; margin:22px 0 12px; }
+  .filters button { font:inherit; font-size:.85rem; font-weight:500; cursor:pointer; padding:6px 14px; min-height:36px;
+                    border-radius:99px; border:1px solid var(--line); background:var(--card); color:var(--ink); }
+  .filters button[aria-pressed="true"] { background:var(--ink); border-color:var(--ink); color:var(--card); }
+
+  details.trial { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:10px; }
+  details.trial[open] { border-color:var(--accent); }
+  details.trial > summary { list-style:none; cursor:pointer; padding:16px 20px; }
+  summary::-webkit-details-marker { display:none; }
+  .top { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+  .top h3 { font-size:1.02rem; font-weight:600; }
+  .chip { flex:none; border-radius:6px; padding:2px 9px; font-size:.74rem; font-weight:600;
+          text-transform:capitalize; border:1px solid currentColor; }
+  .bar { display:flex; gap:2px; height:6px; border-radius:99px; overflow:hidden; margin:12px 0 6px; background:var(--line); }
+  .bar i { background:currentColor; }
+  .eligible, .pass { color:var(--good); }
+  .uncertain, .open { color:var(--warn); }
+  .excluded, .fail { color:var(--bad); }
+  .review { color:var(--accent); }
+  .none { color:var(--none); }
+  .meta { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:.82rem; color:var(--soft); }
+
+  .body { border-top:1px solid var(--line); padding:6px 20px 16px; }
+  .group h4 { margin:18px 0 8px; font:600 .9rem Figtree, sans-serif; }
+  .rule { border-left:3px solid currentColor; padding:2px 0 2px 14px; margin-bottom:14px; }
+  .rule blockquote { margin:0; color:var(--ink); overflow-wrap:anywhere; }
+  .rule div { font-size:.82rem; color:var(--soft); margin-top:2px; }
+  .more { font:inherit; font-size:.85rem; cursor:pointer; background:none; border:0; padding:6px 0;
+          color:var(--accent); font-weight:600; }
+
+  footer { border-top:1px solid var(--line); padding:18px 0 40px; }
+
+  @media (max-width:820px) {
+    .stats { grid-template-columns:1fr; }
+    .layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+    nav { position:static; }
+    #patients { display:none; }
+    #select { display:block; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>TrialMatch</h1>
+    <p>Finds clinical trials for a patient note, then checks each trial rule by rule, quoting the trial
+       for every claim. <a href="https://github.com/Ahussein9817/trialmatch">Code and write-up</a></p>
+    <span class="notice">Research prototype · synthetic patients · not medical advice · saved results, no live model</span>
+    <div class="stats">
+      <div class="stat"><b>0.543</b><span>Ranking quality (nDCG@10) on 50 test patients. Keyword search alone: 0.325.</span></div>
+      <div class="stat"><b>17 of 82</b><span>Expert-eligible trials it wrongly excluded (20 patients). The main weakness.</span></div>
+      <div class="stat"><b>1</b><span>Trial called fully eligible. A note rarely answers every rule, and unknown never counts as met.</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+  <nav aria-label="Patients">
+    <h2><label for="select">Synthetic patients</label></h2>
+    <ul id="patients"></ul>
+    <select id="select"></select>
+  </nav>
+  <section>
+    <div class="panel">
+      <p class="label" id="who">Patient note</p>
+      <p id="note"></p>
+    </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter trials by verdict"></div>
+    <div id="trials" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap soft">
+    Trial data: <a href="https://clinicaltrials.gov">ClinicalTrials.gov</a>, snapshot of 27 April 2021 as
+    distributed for the TREC Clinical Trials track; it is not current. Titles are shown as published and rules
+    are quoted from the trial text. Verdicts, reasons and summaries are produced by this project, not by
+    ClinicalTrials.gov or the trial sponsors. Patient notes are synthetic cases from the TREC 2022 Clinical
+    Trials track (NIST).
+  </div>
+</footer>
+
+<script>
+"use strict";
+// Trial text is untrusted: it only ever goes into textContent, never into HTML.
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+const $ = (id) => document.getElementById(id);
+
+// Order matters: what decides or blocks a verdict comes first.
+const GROUPS = [
+  ["fail", "Barriers found", "barriers"],
+  ["review", "Needs a person: the rule's meaning is unclear", "need review"],
+  ["open", "To confirm: the note does not say", "to confirm"],
+  ["pass", "Met", "met"],
+  ["none", "Only permits something", "permit only"],
+];
+const FIRST = 5;
+
+function ruleRow(rule) {
+  const row = make("div", undefined, "rule " + rule.effect);
+  row.append(make("blockquote", rule.quote));
+  row.append(make("div", (rule.section || "quote not found") + " · " + rule.reason));
+  return row;
+}
+
+function group(effect, label, rules) {
+  const box = make("div", undefined, "group");
+  box.append(make("h4", label + " (" + rules.length + ")", effect), ...rules.slice(0, FIRST).map(ruleRow));
+  if (rules.length > FIRST) {
+    const more = make("button", "Show " + (rules.length - FIRST) + " more", "more");
+    more.type = "button";
+    more.addEventListener("click", () => more.replaceWith(...rules.slice(FIRST).map(ruleRow)));
+    box.append(more);
+  }
+  return box;
+}
+
+function card(trial) {
+  const box = make("details", undefined, "trial");
+  const head = make("summary");
+  const top = make("div", undefined, "top");
+  top.append(make("h3", trial.title), make("span", trial.verdict, "chip " + trial.verdict));
+
+  const bar = make("div", undefined, "bar");
+  bar.setAttribute("aria-hidden", "true");
+  const counts = [];
+  for (const [effect, , short] of GROUPS) {
+    const n = trial.rules.filter((rule) => rule.effect === effect).length;
+    if (!n) continue;
+    const part = make("i", undefined, effect);
+    part.style.flexGrow = n;
+    bar.append(part);
+    counts.push(make("span", n + " " + short, effect));
+  }
+  const meta = make("div", undefined, "meta");
+  if (!counts.length) counts.push(make("span", trial.summary));
+  meta.append(...counts, make("span", "Expert label: " + trial.expert), make("span", "Search rank " + trial.search_rank));
+  head.append(top, bar, meta);
+
+  const body = make("div", undefined, "body");
+  for (const [effect, label] of GROUPS) {
+    const rules = trial.rules.filter((rule) => rule.effect === effect);
+    if (rules.length) body.append(group(effect, label, rules));
+  }
+  const link = make("a", trial.nct_id + " on ClinicalTrials.gov");
+  link.href = "https://clinicaltrials.gov/study/" + encodeURIComponent(trial.nct_id);
+  const source = make("p", trial.summary + ". ", "soft");
+  source.append(link);
+  body.append(source);
+
+  box.append(head, body);
+  return box;
+}
+
+function filters(patient) {
+  const names = ["all", "eligible", "uncertain", "excluded"];
+  const buttons = names.map((name) => {
+    const shown = patient.trials.filter((t) => name === "all" || t.verdict === name);
+    const button = make("button", name[0].toUpperCase() + name.slice(1) + " " + shown.length);
+    button.type = "button";
+    button.setAttribute("aria-pressed", String(name === "all"));
+    button.addEventListener("click", () => {
+      for (const other of buttons) other.setAttribute("aria-pressed", String(other === button));
+      $("trials").replaceChildren(
+        ...(shown.length ? shown.map(card) : [make("p", "No " + name + " trials for this patient.", "panel soft")]));
+    });
+    return button;
+  });
+  $("filters").replaceChildren(...buttons);
+}
+
+async function start() {
+  const reply = await fetch("data.json");
+  if (!reply.ok) throw new Error("data.json: " + reply.status);
+  const { patients } = await reply.json();
+  const select = $("select");
+  const buttons = [];
+
+  function show(patient) {
+    select.value = patient.id;
+    for (const button of buttons) button.setAttribute("aria-current", String(button.dataset.id === patient.id));
+    $("who").textContent = "Patient " + patient.id + " · note";
+    $("note").textContent = patient.note;
+    filters(patient);
+    $("trials").replaceChildren(...patient.trials.map(card));
+  }
+
+  for (const patient of patients) {
+    const button = make("button");
+    button.type = "button";
+    button.dataset.id = patient.id;
+    button.append(make("b", "Patient " + patient.id), make("span", patient.note));
+    button.addEventListener("click", () => show(patient));
+    buttons.push(button);
+    const item = make("li");
+    item.append(button);
+    $("patients").append(item);
+    const option = make("option", "Patient " + patient.id + ": " + patient.note.slice(0, 60) + "…");
+    option.value = patient.id;
+    select.append(option);
+  }
+  select.addEventListener("change", () => show(patients.find((p) => p.id === select.value)));
+  show(patients[0]);
+}
+
+start().catch((error) => {
+  $("trials").textContent = "Could not load the results (" + error.message + ").";
+});
+</script>
+</body>
+</html>
