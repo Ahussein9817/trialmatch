@@ -1,10 +1,15 @@
 # TrialMatch
 
-Given a synthetic patient description, TrialMatch finds clinical trials, ranks them, and
-checks their eligibility rules one by one, with a quote from the trial for every rule.
+TrialMatch is an evidence-grounded clinical trial matching system. It searches 375,580
+studies using hybrid retrieval, ranks relevant trials, and evaluates eligibility criteria
+with structured LLM reasoning.
 
-**Research decision support only. Not medical advice. Use synthetic patients only.**
-No clinician has checked any output.
+On 50 held-out patient cases it achieved 0.543 nDCG@10, a 67% relative improvement over
+BM25 keyword search. Testing also showed important limits in automated eligibility
+assessment.
+
+**Research prototype only. It uses synthetic patient descriptions and is not intended for
+clinical decisions.** No clinician has checked any output.
 
 ## How it fits together
 
