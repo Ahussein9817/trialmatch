@@ -120,6 +120,7 @@ Model replies are cached on disk, and every paid call is checked against a spend
 | Language | Python 3.12, Pydantic |
 | Search | bm25s, sentence-transformers (`BAAI/bge-small-en-v1.5`), NumPy, reciprocal rank fusion |
 | Language models | Claude API with structured outputs and tool use |
+| Vector database (optional) | Qdrant, through LangChain's retriever interface |
 | Service | FastAPI, LangGraph |
 | Quality | pytest, ruff, mypy (strict), GitHub Actions |
 | Tracking and packaging | MLflow, Docker |
@@ -183,6 +184,30 @@ ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.co
 
 Each request is logged to `data/audit.jsonl` with a hash of the note instead of the note.
 Logged facts and reasons can still repeat parts of it.
+
+### Vector database (optional)
+
+By default the meaning search compares a note with every trial vector in NumPy. It can use
+Qdrant through LangChain instead, loaded from the same saved vectors.
+
+```bash
+.venv/bin/pip install -e ".[vectordb]"
+```
+
+```bash
+docker run -d --name trialmatch-qdrant -p 127.0.0.1:6333:6333 -v trialmatch-qdrant:/qdrant/storage qdrant/qdrant:v1.15.5
+```
+
+```bash
+QDRANT_URL=http://127.0.0.1:6333 .venv/bin/python -m app.api
+```
+
+On the 75 development patients (2021), at the default `hnsw_ef` of 2000, Qdrant returned
+the same top 10 as exact search and 99.95% of the same top 100. Scores for the full system
+were unchanged to within 0.001. The median search took 27 ms against 47 ms for NumPy, not
+counting the time to embed the note, on one laptop. Details are in
+[`results/vectordb_2021.json`](results/vectordb_2021.json); rerun with
+`python -m scripts.compare_vectordb`. The 2022 results above use exact search.
 
 ### Docker
 

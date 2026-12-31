@@ -9,6 +9,8 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["pydantic>=2", "bm25s", "numpy", "sentence-transformers", "anthropic", "langgraph", "fastapi", "uvicorn"]
 
 [project.optional-dependencies]
+# Qdrant client pinned to the range langchain-qdrant accepts; run a 1.15 server with it.
+vectordb = ["langchain-qdrant>=1.2,<2", "qdrant-client>=1.15.1,<1.16"]
 dev = ["pytest", "ruff", "mypy", "mlflow"]
 
 [tool.setuptools.packages.find]
