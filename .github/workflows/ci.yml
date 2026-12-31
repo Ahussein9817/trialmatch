@@ -13,7 +13,7 @@ jobs:
           cache: pip
       # The CPU build of torch; the default one fills the runner's disk with GPU libraries.
       - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,vectordb]"
       - run: ruff check .
       - run: mypy
       - run: pytest -q

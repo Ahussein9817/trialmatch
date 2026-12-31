@@ -1,5 +1,6 @@
 """The best search from the evaluation, packaged to answer one note at a time."""
 
+import os
 import zipfile
 from collections.abc import Callable, Iterable
 from pathlib import Path
@@ -73,7 +74,16 @@ def load(raw: Path, embeddings: Path) -> tuple[Retriever, Corpus]:
     if sorted(dense.ids) != sorted(corpus.where):
         raise ValueError("saved embeddings do not cover the corpus; run scripts.embed_corpus")
 
-    def meaning_search(note: str) -> list[str]:
+    def exact_search(note: str) -> list[str]:
         return dense.search(embedder.queries([note])[0], DEPTH)
+
+    meaning_search: Callable[[str], list[str]] = exact_search
+    if url := os.environ.get("QDRANT_URL"):
+        # Imported here so the default setup does not need the vectordb extra.
+        from app import vectordb
+
+        client = vectordb.connect(url)
+        vectordb.load_vectors(client, dense)
+        meaning_search = vectordb.meaning_search(client, embedder, DEPTH)
 
     return Retriever((corpus.get(i) for i in corpus.where), meaning_search), corpus
